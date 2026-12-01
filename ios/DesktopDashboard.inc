@@ -17,7 +17,7 @@ static BOOL tradeBuyProfit(int good,int target){return tradeReachable(target)&&B
 static BOOL tradeSellProfit(int good){return Ship.Cargo[good]>0&&SellPrice[good]>0&&(long long)SellPrice[good]*Ship.Cargo[good]>BuyingPrice[good];}
 // Both directions stay visible; route actions through the original cargo forms.
 static void dashboardMarket(UIView*p,CGRect f){
- UIView*panel=nativeCard(p,f);CGFloat w=f.size.width;BOOL narrow=w<560;BOOL compact=narrow&&gameOrientationMask(controller.view.window.windowScene)==UIInterfaceOrientationMaskPortrait;
+ UIView*panel=nativeCard(p,f);CGFloat w=f.size.width;
  // Three gold coins accompany the left-aligned balance.
  UIView*coins=[UIView new];coins.frame=CGRectMake(16,10,30,30);coins.isAccessibilityElement=NO;[panel addSubview:coins];
  for(int i=0;i<3;i++){UIView*coin=[UIView new];coin.frame=i==0?CGRectMake(7,0,16,16):CGRectMake((i-1)*14,13,16,16);coin.layer.cornerRadius=8;coin.layer.shadowColor=UIColor.blackColor.CGColor;coin.layer.shadowOpacity=.28;coin.layer.shadowRadius=1;coin.layer.shadowOffset=CGSizeMake(0,1);CAGradientLayer*g=[CAGradientLayer layer];g.frame=coin.bounds;g.cornerRadius=8;g.colors=@[(id)[UIColor colorWithRed:1 green:.91 blue:.50 alpha:1].CGColor,(id)[UIColor colorWithRed:.91 green:.63 blue:.10 alpha:1].CGColor,(id)[UIColor colorWithRed:.61 green:.35 blue:.03 alpha:1].CGColor];g.startPoint=CGPointMake(0,0);g.endPoint=CGPointMake(1,1);g.borderWidth=.8;g.borderColor=[UIColor colorWithRed:.72 green:.46 blue:.06 alpha:1].CGColor;[coin.layer addSublayer:g];CAShapeLayer*rim=[CAShapeLayer layer];rim.path=[UIBezierPath bezierPathWithOvalInRect:CGRectMake(2,2,12,12)].CGPath;rim.fillColor=UIColor.clearColor.CGColor;rim.strokeColor=[UIColor colorWithRed:1 green:.87 blue:.35 alpha:1].CGColor;rim.lineWidth=.6;[coin.layer addSublayer:rim];UILabel*stamp=nativeLabel(coin,@"$",CGRectMake(0,1,16,14),YES);stamp.font=[UIFont systemFontOfSize:10 weight:UIFontWeightBold];stamp.textColor=[UIColor colorWithRed:.55 green:.32 blue:.03 alpha:1];[coins addSubview:coin];}
@@ -30,23 +30,34 @@ static void dashboardMarket(UIView*p,CGRect f){
  NSString*route=target>=0?[NSString stringWithFormat:@"%@ · %ld pc\n%@",str(SolarSystemName[SolarSystem[target].NameIndex]),RealDistance(CURSYSTEM,SolarSystem[target]),tradeProfitMode?@"Profit cr/unit · Buy estimated, Sell vs paid":@"Prices/unit · Bold = estimated profit"]:@"No Systems Within Current Fuel Range";
  UILabel*destination=nativeLabel(panel,route,CGRectMake(usesSideNavigation()?12:60,48,w-(usesSideNavigation()?24:120),38),NO);destination.font=[UIFont systemFontOfSize:13];destination.textColor=UIColor.secondaryLabelColor;destination.tag=49103;
  shipMeter(panel,@"Cargo Bays",FilledCargoBays(),TotalCargoBays(),92,w,UIColor.systemOrangeColor,YES);
- UIScrollView*v=[UIScrollView new];v.tag=41001;v.alwaysBounceVertical=YES;v.frame=CGRectMake(0,146,w,MAX(48,f.size.height-154));[panel addSubview:v];CGFloat row=narrow?(compact?104:124):MAX(86,MIN(112,(f.size.height-154)/10));v.contentSize=CGSizeMake(w,MAXTRADEITEM*row);
- for(int i=0;i<MAXTRADEITEM;i++){CGFloat y=i*row;cargoArtwork(v,i,CGRectMake(12,y+(compact?4:8),compact?48:72,compact?48:72));CGFloat textX=compact?72:96;CGFloat labelW=narrow?w-textX-12:w*.38-104;
- nativeLabel(v,str(Tradeitem[i].Name),CGRectMake(textX,y+(compact?2:8),labelW,compact?20:25),YES).font=[UIFont systemFontOfSize:17 weight:(tradeBuyProfit(i,target)||tradeSellProfit(i))?UIFontWeightBold:UIFontWeightRegular];
- UILabel*aboard=nativeLabel(v,[NSString stringWithFormat:@"%d aboard",Ship.Cargo[i]],CGRectMake(textX,y+(compact?22:33),labelW,compact?16:20),NO);aboard.font=[UIFont systemFontOfSize:13];aboard.textColor=UIColor.secondaryLabelColor;
- UILabel*available=nativeLabel(v,[NSString stringWithFormat:@"%d available",CURSYSTEM.Qty[i]],CGRectMake(textX,y+(compact?38:53),labelW,compact?16:20),NO);available.font=[UIFont systemFontOfSize:13];available.textColor=UIColor.secondaryLabelColor;
- CGFloat start=narrow?12:w*.39,aw=(w-start-18)/2,by=y+(narrow?(compact?56:76):22);
- for(int buy=0;buy<2;buy++){long price=buy?BuyPrice[i]:SellPrice[i];CGFloat x=start+(1-buy)*(aw+6),priceW=aw-52;int q=(buy?BuyCargoQty0Button:SellCargoQty0Button)+i,all=(buy?BuyCargoAll0Button:(price>0?SellCargoAll0Button:SellCargoDump0Button))+i;int menu=buy?MenuCommandBuyCargo:MenuCommandSellCargo,form=buy?BuyCargoForm:SellCargoForm;
- NSString*title=price>0?[NSString stringWithFormat:@"%@ %ld cr",buy?@"Buy":@"Sell",price]:(buy?@"No Stock":@"No Trade");
- if(tradeProfitMode&&price>0){if(buy&&tradeReachable(target))title=[NSString stringWithFormat:@"Buy %+ld",NativeAveragePrice(i,target)-price];else if(!buy&&Ship.Cargo[i]>0)title=[NSString stringWithFormat:@"Sell %+.1f",price-BuyingPrice[i]/(double)Ship.Cargo[i]];else title=buy?@"Buy —":@"Sell —";}
- UIButton*b=nativeButton(v,title,CGRectMake(x,by,priceW,44),^{dashboardRoute(menu,form,q);});b.tag=30000+q;b.titleLabel.font=[UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];b.enabled=price>0&&(buy?(CURSYSTEM.Qty[i]>0&&FilledCargoBays()<TotalCargoBays()&&Credits>=price):Ship.Cargo[i]>0);
- UIButton*bulk=nativeButton(v,buy?@"Max":(price>0?@"All":@"Dump"),CGRectMake(x+priceW+4,by,aw-priceW-4,44),^{dashboardRoute(menu,form,all);});bulk.tag=30000+all;bulk.titleLabel.font=[UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];bulk.enabled=buy?b.enabled:Ship.Cargo[i]>0;UIButtonConfiguration*bc=[bulk.configuration copy];bc.contentInsets=NSDirectionalEdgeInsetsMake(4,2,4,2);bc.titleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:14 weight:(buy?tradeBuyProfit(i,target):tradeSellProfit(i))?UIFontWeightBold:UIFontWeightRegular];return d;};bulk.configuration=bc;bulk.titleLabel.numberOfLines=1;UIButtonConfiguration*pc=[b.configuration copy];pc.contentInsets=NSDirectionalEdgeInsetsMake(4,2,4,2);pc.titleTextAttributesTransformer=bc.titleTextAttributesTransformer;b.configuration=pc;
- if(buy&&tradeBuyProfit(i,target)&&b.enabled){for(UIButton*highlight in @[b,bulk]){UIButtonConfiguration*c=[highlight.configuration copy];c.baseForegroundColor=UIColor.whiteColor;c.background.backgroundColor=[UIColor colorWithRed:0 green:.32 blue:.67 alpha:1];c.titleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:14 weight:UIFontWeightBold];d[NSForegroundColorAttributeName]=UIColor.whiteColor;return d;};highlight.configuration=c;highlight.accessibilityHint=@"Estimated profitable purchase at the selected destination";}}
-
- }
- UIView*line=[UIView new];line.backgroundColor=UIColor.separatorColor;line.frame=CGRectMake(12,y+row-1,w-24,.5);[v addSubview:line];
+ // Two equal columns keep artwork, stock and bulk actions together.
+ UIScrollView*v=[UIScrollView new];v.tag=41001;v.alwaysBounceVertical=YES;v.frame=CGRectMake(0,146,w,MAX(48,f.size.height-154));[panel addSubview:v];
+ CGFloat gap=10,tileW=(w-24-gap)/2,art=MIN(104,MAX(76,tileW*.55));
+ CGFloat titleY=art+12,stockY=titleY+24,buttonY=stockY+38,tileH=buttonY+108;
+ v.contentSize=CGSizeMake(w,ceil(MAXTRADEITEM/2.0)*(tileH+gap)+8);
+ for(int i=0;i<MAXTRADEITEM;i++){
+  UIView*tile=nativeCard(v,CGRectMake(12+(i%2)*(tileW+gap),(i/2)*(tileH+gap),tileW,tileH));tile.tag=49500+i;
+  cargoArtwork(tile,i,CGRectMake((tileW-art)/2,8,art,art));
+  UILabel*name=nativeLabel(tile,str(Tradeitem[i].Name),CGRectMake(6,titleY,tileW-12,24),YES);name.font=[UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];name.numberOfLines=1;
+  UILabel*stock=nativeLabel(tile,[NSString stringWithFormat:@"%d aboard\n%d available",Ship.Cargo[i],CURSYSTEM.Qty[i]],CGRectMake(6,stockY,tileW-12,34),NO);stock.font=[UIFont systemFontOfSize:13];stock.textColor=UIColor.secondaryLabelColor;
+  for(int side=0;side<2;side++){
+   BOOL buy=side==0;long price=buy?BuyPrice[i]:SellPrice[i];int all=(buy?BuyCargoAll0Button:SellCargoAll0Button)+i;
+   int menu=buy?MenuCommandBuyCargo:MenuCommandSellCargo,form=buy?BuyCargoForm:SellCargoForm;
+   NSString*value=price>0?[NSString stringWithFormat:@"%ld cr / unit",price]:(buy?@"No Stock":@"Not Traded Here");
+   if(tradeProfitMode&&price>0){if(buy&&tradeReachable(target))value=[NSString stringWithFormat:@"%+ld cr / unit",NativeAveragePrice(i,target)-price];else if(!buy&&Ship.Cargo[i]>0)value=[NSString stringWithFormat:@"%+.1f cr / unit",price-BuyingPrice[i]/(double)Ship.Cargo[i]];else value=@"— cr / unit";}
+   UIButton*b=nativeButton(tile,buy?@"Buy All":@"Sell All",CGRectMake(8,buttonY+side*52,tileW-16,48),^{dashboardRoute(menu,form,all);});b.tag=30000+all;
+   b.enabled=price>0&&(buy?(CURSYSTEM.Qty[i]>0&&FilledCargoBays()<TotalCargoBays()&&Credits>=price):Ship.Cargo[i]>0);
+   UIButtonConfiguration*c=[b.configuration copy];c.subtitle=value;c.titleAlignment=UIButtonConfigurationTitleAlignmentCenter;c.titlePadding=2;c.contentInsets=NSDirectionalEdgeInsetsMake(4,4,4,4);
+   BOOL profitable=buy?tradeBuyProfit(i,target):tradeSellProfit(i);
+   c.titleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:14 weight:profitable?UIFontWeightBold:UIFontWeightSemibold];return d;};
+   c.subtitleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:11 weight:profitable?UIFontWeightSemibold:UIFontWeightRegular];return d;};
+   if(profitable&&b.enabled){c.baseForegroundColor=UIColor.whiteColor;c.background.backgroundColor=[UIColor colorWithRed:0 green:.32 blue:.67 alpha:1];}
+   b.configuration=c;b.accessibilityLabel=[NSString stringWithFormat:@"%@ %@",buy?@"Buy All":@"Sell All",str(Tradeitem[i].Name)];b.accessibilityValue=value;
+   b.accessibilityHint=buy?@"Buys as many as credits, cargo space, and market stock allow":@"Sells all aboard at the current port";
+  }
  }
 }
+
 static void dashboardDock(UIView*p,CGRect f){UIView*v=dashboardPanel(p,@"Dock & shipyard",f);nativeLabel(v,[NSString stringWithFormat:@"%@ • Fuel %d • Hull %ld%%",str(Shiptype[Ship.Type].Name),Ship.Fuel,GetHullStrength()>0?Ship.Hull*100/GetHullStrength():0],CGRectMake(12,38,f.size.width-24,38),NO).font=[UIFont systemFontOfSize:15];NSArray*t=@[@"Refuel",@"Repair",@"Ships",@"Equipment"];int ids[]={ShipYardFullTankButton,ShipYardFullRepairsButton,ShipYardShipInformationButton,0};for(int i=0;i<4;i++){int c=ids[i];nativeButton(v,t[i],CGRectMake(10+(i%2)*(f.size.width-20)/2,84+(i/2)*50,(f.size.width-28)/2,44),^{if(c)dashboardRoute(MenuCommandShipYard,ShipYardForm,c);else nativeMenu(MenuCommandBuyEquipment);});}}
 static void shipMeter(UIView*p,NSString*title,CGFloat value,CGFloat capacity,CGFloat y,CGFloat w,UIColor*color,BOOL segments){
  CGFloat ratio=capacity>0?MAX(0,MIN(1,value/capacity)):0;NSString*symbol=nativeSymbol(title);if(symbol)nativeGlyph(p,symbol,CGRectMake(16,y+5,16,16),color);NSString*caption=[title isEqualToString:@"Crew quarters"]?@"Crew":title;BOOL split=![title isEqual:@"Debt"];

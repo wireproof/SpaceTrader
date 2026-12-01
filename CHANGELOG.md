@@ -1,3 +1,10 @@
+# 1.5.35 (52)
+
+- Replaced Trade rows with a two-column glass grid, larger commodity artwork, and aligned names and stock counts.
+- Each commodity has only Buy All and Sell All buttons, with per-unit cost/profit subtitles. Original bulk trading rules are retained.
+- Retained Cost/Profit mode, profitable-action highlighting, reachable-system navigation, and Warp.
+- Verified Duo and iPad simulator regression suites, bulk buy/sell actions, and fresh-process save restoration.
+
 # 1.5.34 (51)
 
 - Replaced tinted outer panels with native clear glass, placing content inside the material content view.
