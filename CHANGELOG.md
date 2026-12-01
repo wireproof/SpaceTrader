@@ -1,3 +1,10 @@
+# 1.5.34 (51)
+
+- Replaced tinted outer panels with native clear glass, placing content inside the material content view.
+- Removed opaque stat and equipment tile fills and rounded action buttons to capsules.
+- Added soft atmospheric colors behind glass, with a Reduce Transparency fallback and older-system blur support.
+- Verified Duo and iPad simulator regressions, including equipment grouping, encounters, trading, travel, and save restoration.
+
 # 1.5.33 (50)
 
 - Added a full-window, appearance-aware space backdrop behind native system and navigation controls.

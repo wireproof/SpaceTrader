@@ -4,7 +4,7 @@ A native iPhone and iPad adaptation of Pieter Spronck’s Space Trader 1.2.2. Th
 
 ## Current release
 
-**1.5.33 (build 50)** — [Download the release](https://github.com/wireproof/SpaceTrader/releases/tag/v1.5.33).
+**1.5.34 (build 51)** — [Download the release](https://github.com/wireproof/SpaceTrader/releases/tag/v1.5.34).
 
 - Ten ships with a second pass of detailed metallic artwork, ten equipment icons and ten themed cargo icons.
 - Unified Trade screen with buy/sell actions, cargo-capacity indicators and larger commodity artwork.
@@ -12,7 +12,7 @@ A native iPhone and iPad adaptation of Pieter Spronck’s Space Trader 1.2.2. Th
 - Responsive ship/equipment tiles and detail views, portrait and landscape layouts, native options and system light/dark appearance.
 - Original trading, travel, combat and save rules retained.
 
-A full-window, light/dark space backdrop extends behind native navigation and system controls. Content uses translucent cards, with native glass action buttons on iOS 26 and later and a tinted fallback on older systems. Scrollable content respects the system controls while extending beneath the bottom navigation.
+A full-window, light/dark space backdrop extends behind native navigation and system controls. Content panels use Apple’s native clear glass on iOS 26 and later, with lightweight inset tiles, an atmospheric backdrop, and capsule-shaped glass action buttons on iOS 26 and later and a tinted fallback on older systems. Scrollable content respects the system controls while extending beneath the bottom navigation.
 
 Arrival shows the current system details and a Continue to Trade action. Unreachable wormhole warnings use a nonblocking native alert. Trade places Buy/Max on the left and Sell/All on the right. Encounters lead with ship artwork and status, followed by the description and bottom action controls. Trade has a Cost / Profit toggle beside Warp. Profit shows per-unit estimated destination margin for purchases and margin against average acquisition cost for sales; travel expenses are excluded. Crew hiring actions occupy a separate row below the daily wage.
 
