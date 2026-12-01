@@ -1,3 +1,10 @@
+# 1.5.33 (50)
+
+- Added a full-window, appearance-aware space backdrop behind native system and navigation controls.
+- Replaced flat action-button styling with native glass on iOS 26 and later, retaining compatibility with older systems.
+- Added translucent content panels and extended scrolling to the bottom of the window with safe-area padding.
+- Verified Duo and iPad simulator regression suites and fresh-process save restoration.
+
 # 1.5.32 (49)
 
 - Unreachable-wormhole warnings now use a nonblocking native alert so OK can dismiss them.

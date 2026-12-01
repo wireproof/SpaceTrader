@@ -171,13 +171,28 @@ int DmOpenDatabaseInfo(DmOpenRef ref,LocalID*id,void*a,void*b,void*c,void*d){if(
 #include "AppIconPicker.inc"
 #include "ArtStylePicker.inc"
 #include "NativeScreens.inc"
+// A single full-window backdrop continues behind the native navigation and system rail.
+@interface STSpaceBackground:UIView
+@end
+@implementation STSpaceBackground
+- (instancetype)initWithFrame:(CGRect)frame {if((self=[super initWithFrame:frame])){self.userInteractionEnabled=NO;self.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;self.contentMode=UIViewContentModeRedraw;}return self;}
+- (void)traitCollectionDidChange:(UITraitCollection*)previous {[super traitCollectionDidChange:previous];[self setNeedsDisplay];}
+- (void)drawRect:(CGRect)rect {
+ BOOL dark=self.traitCollection.userInterfaceStyle==UIUserInterfaceStyleDark;
+ CGContextRef context=UIGraphicsGetCurrentContext();CGColorSpaceRef space=CGColorSpaceCreateDeviceRGB();
+ NSArray*colors=dark?@[(id)[UIColor colorWithRed:.025 green:.05 blue:.10 alpha:1].CGColor,(id)[UIColor colorWithRed:.035 green:.14 blue:.19 alpha:1].CGColor,(id)[UIColor colorWithRed:.015 green:.035 blue:.07 alpha:1].CGColor]:@[(id)[UIColor colorWithRed:.91 green:.95 blue:.99 alpha:1].CGColor,(id)[UIColor colorWithRed:.83 green:.93 blue:.94 alpha:1].CGColor,(id)[UIColor colorWithRed:.95 green:.95 blue:.99 alpha:1].CGColor];
+ CGGradientRef gradient=CGGradientCreateWithColors(space,(__bridge CFArrayRef)colors,NULL);CGContextDrawLinearGradient(context,gradient,CGPointZero,CGPointMake(self.bounds.size.width,self.bounds.size.height),0);CGGradientRelease(gradient);CGColorSpaceRelease(space);
+ // Fixed positions avoid distracting motion, including with Reduce Motion enabled.
+ for(int i=0;i<90;i++){CGFloat x=((i*137+31)%997)/997.0*self.bounds.size.width,y=((i*263+73)%991)/991.0*self.bounds.size.height;CGFloat radius=i%9==0?1.2:.65;[[UIColor colorWithWhite:dark?1:.25 alpha:dark?.22:.10] setFill];CGContextFillEllipseInRect(context,CGRectMake(x,y,radius*2,radius*2));}
+}
+@end
 @interface GameController:UIViewController<STNativeRouting>
 @end
 @implementation GameController
 - (UIMenu*)commandMenu:(NSString*)title entries:(NSArray*)entries {NSMutableArray*actions=[NSMutableArray new];for(NSArray*item in entries){[actions addObject:[UIAction actionWithTitle:item[0] image:nil identifier:nil handler:^(__kindof UIAction*a){if(dialogDepth||!active)return;EventType e={.eType=menuEvent};e.data.menu.itemID=[item[1]intValue];enqueue(e);[dashboardScroll setContentOffset:CGPointZero animated:YES];}]];}return [UIMenu menuWithTitle:title children:actions];}
 - (UILabel*)label:(NSInteger)tag size:(CGFloat)size color:(UIColor*)color {UILabel*l=[UILabel new];l.tag=tag;l.font=[UIFont systemFontOfSize:size weight:UIFontWeightMedium];l.textColor=color;l.adjustsFontSizeToFitWidth=YES;l.minimumScaleFactor=.7;[self.view addSubview:l];return l;}
 - (void)viewDidLoad {
- [super viewDidLoad];self.view.backgroundColor=UIColor.systemGroupedBackgroundColor;
+ [super viewDidLoad];self.view.backgroundColor=UIColor.clearColor;
  UIView*panel=[UIView new];panel.tag=984;panel.backgroundColor=UIColor.systemBackgroundColor;panel.layer.cornerRadius=10;panel.layer.shadowColor=UIColor.blackColor.CGColor;panel.layer.shadowOpacity=.12;panel.layer.shadowRadius=8;panel.layer.shadowOffset=CGSizeMake(0,3);[self.view addSubview:panel];
  screenView=[UIImageView new];screenView.userInteractionEnabled=YES;screenView.backgroundColor=UIColor.systemBackgroundColor;screenView.layer.magnificationFilter=kCAFilterLinear;[self.view addSubview:screenView];[screenView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(tap:)]];
  [self label:985 size:13 color:UIColor.labelColor];
@@ -213,9 +228,14 @@ int DmOpenDatabaseInfo(DmOpenRef ref,LocalID*id,void*a,void*b,void*c,void*d){if(
 - (UIStatusBarStyle)preferredStatusBarStyle {return self.traitCollection.userInterfaceStyle==UIUserInterfaceStyleDark?UIStatusBarStyleLightContent:UIStatusBarStyleDarkContent;}
 - (void)viewDidLayoutSubviews {
  [super viewDidLayoutSubviews];CGRect area=UIEdgeInsetsInsetRect(self.view.bounds,self.view.safeAreaInsets);BOOL welcome=active&&active->id==MainForm;CGFloat header=welcome||usesSideNavigation()?0:52;
- dashboardScroll.frame=area;dashboardScroll.contentSize=area.size;
- nativeSurface.frame=CGRectMake(0,header,area.size.width,MAX(100,area.size.height-header));
- if(!usesSideNavigation())nativeBack.frame=CGRectMake(8,4,44,44);
+ // Extend vertically beneath native chrome; keep the content inside its safe area.
+ dashboardScroll.frame=self.view.bounds;dashboardScroll.contentSize=self.view.bounds.size;dashboardScroll.scrollEnabled=NO;
+ area.size.height=self.view.bounds.size.height-area.origin.y;
+ nativeSurface.frame=CGRectMake(area.origin.x,area.origin.y+header,area.size.width,MAX(100,area.size.height-header));
+ nativeSurface.contentInset=UIEdgeInsetsMake(0,0,self.view.safeAreaInsets.bottom+12,0);
+ nativeSurface.verticalScrollIndicatorInsets=UIEdgeInsetsMake(0,0,self.view.safeAreaInsets.bottom,0);
+ nativeSurface.alwaysBounceVertical=YES;
+ if(!usesSideNavigation())nativeBack.frame=CGRectMake(area.origin.x+8,area.origin.y+4,44,44);
  shortcutBar.hidden=YES;dirty=YES;
 }
 - (void)previousSystem {if(!dialogDepth&&!events.count&&!self.presentedViewController)dashboardSelect(tradeDestination(dashboardTarget,-1));}
@@ -256,14 +276,14 @@ int DmOpenDatabaseInfo(DmOpenRef ref,LocalID*id,void*a,void*b,void*c,void*d){if(
  if(mask==UIInterfaceOrientationMaskPortrait)[scene requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesIOS alloc]initWithInterfaceOrientations:mask] errorHandler:^(NSError*error){NSLog(@"Cover portrait orientation: %@",error.localizedDescription);}];
 }
 - (void)viewDidLoad {
- [super viewDidLoad];self.delegate=self;
+ [super viewDidLoad];self.delegate=self;[self.view insertSubview:[[STSpaceBackground alloc]initWithFrame:self.view.bounds] atIndex:0];
  // Keep the requested bottom tabs on iPad; Duo retains its native adaptive column.
  if(UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad){if(@available(iOS 17.0,*))self.traitOverrides.horizontalSizeClass=UIUserInterfaceSizeClassCompact;}
  NSArray*names=@[@"Trade",@"Dock",@"Warp",@"Bank",@"Options"];
  NSArray*symbols=@[@"arrow.left.arrow.right",@"wrench.and.screwdriver",@"sparkles",@"building.columns",@"gearshape"];
- NSMutableArray*hosts=[NSMutableArray new];for(int i=0;i<5;i++){UIViewController*v=[UIViewController new];v.view.backgroundColor=UIColor.systemGroupedBackgroundColor;v.tabBarItem=[[UITabBarItem alloc]initWithTitle:names[i] image:[UIImage systemImageNamed:symbols[i]] tag:i];if(usesSideNavigation()){
+ NSMutableArray*hosts=[NSMutableArray new];for(int i=0;i<5;i++){UIViewController*v=[UIViewController new];v.view.backgroundColor=UIColor.clearColor;v.tabBarItem=[[UITabBarItem alloc]initWithTitle:names[i] image:[UIImage systemImageNamed:symbols[i]] tag:i];if(usesSideNavigation()){
  UIBarButtonItem*backItem=[[UIBarButtonItem alloc]initWithImage:[UIImage systemImageNamed:@"chevron.backward"] style:UIBarButtonItemStylePlain target:controller action:@selector(goBack)];backItem.accessibilityLabel=@"Back";v.navigationItem.leftBarButtonItem=backItem;
- UINavigationController*navigation=[[UINavigationController alloc]initWithRootViewController:v];navigation.tabBarItem=v.tabBarItem;[hosts addObject:navigation];
+ UINavigationController*navigation=[[UINavigationController alloc]initWithRootViewController:v];navigation.view.backgroundColor=UIColor.clearColor;navigation.tabBarItem=v.tabBarItem;[hosts addObject:navigation];
  }else [hosts addObject:v];}
  self.viewControllers=hosts;self.customizableViewControllers=nil;[self attachGame];
 

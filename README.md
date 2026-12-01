@@ -4,13 +4,15 @@ A native iPhone and iPad adaptation of Pieter Spronck’s Space Trader 1.2.2. Th
 
 ## Current release
 
-**1.5.32 (build 49)** — [Download the release](https://github.com/wireproof/SpaceTrader/releases/tag/v1.5.32).
+**1.5.33 (build 50)** — [Download the release](https://github.com/wireproof/SpaceTrader/releases/tag/v1.5.33).
 
 - Ten ships with a second pass of detailed metallic artwork, ten equipment icons and ten themed cargo icons.
 - Unified Trade screen with buy/sell actions, cargo-capacity indicators and larger commodity artwork.
 - Dedicated shipyard and current-ship views with fuel, hull, equipment and crew gauges.
 - Responsive ship/equipment tiles and detail views, portrait and landscape layouts, native options and system light/dark appearance.
 - Original trading, travel, combat and save rules retained.
+
+A full-window, light/dark space backdrop extends behind native navigation and system controls. Content uses translucent cards, with native glass action buttons on iOS 26 and later and a tinted fallback on older systems. Scrollable content respects the system controls while extending beneath the bottom navigation.
 
 Arrival shows the current system details and a Continue to Trade action. Unreachable wormhole warnings use a nonblocking native alert. Trade places Buy/Max on the left and Sell/All on the right. Encounters lead with ship artwork and status, followed by the description and bottom action controls. Trade has a Cost / Profit toggle beside Warp. Profit shows per-unit estimated destination margin for purchases and margin against average acquisition cost for sales; travel expenses are excluded. Crew hiring actions occupy a separate row below the daily wage.
 
