@@ -1,3 +1,10 @@
+# 1.5.36 (53)
+
+- Reduced Trade card height and artwork size, using two, three, or four columns as available width changes.
+- Wide cards place Buy All and Sell All side by side; narrow cards retain stacked 44-point controls.
+- Removed nested Trade scrolling and kept commodity content above bottom navigation.
+- Verified adaptive layouts, scrolling ownership, final-card reachability, button bounds, gameplay regressions, and fresh-process save restoration on Duo and iPad simulators.
+
 # 1.5.35 (52)
 
 - Replaced Trade rows with a two-column glass grid, larger commodity artwork, and aligned names and stock counts.
