@@ -1,3 +1,10 @@
+# 1.5.37 (54)
+
+- Applied the approved WireMESH Green primary app icon, preserving alternate icon assets.
+- Replaced Trade tiles with compact rows, small illustrations and side-by-side bulk buy/sell controls. Wide layouts place controls beside item details.
+- Reduced background color saturation while retaining native glass and system Light/Dark appearance.
+- Swapped Warp panels to show the target before the current system.
+
 # 1.5.36 (53)
 
 - Reduced Trade card height and artwork size, using two, three, or four columns as available width changes.

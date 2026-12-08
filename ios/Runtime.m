@@ -180,12 +180,12 @@ int DmOpenDatabaseInfo(DmOpenRef ref,LocalID*id,void*a,void*b,void*c,void*d){if(
 - (void)drawRect:(CGRect)rect {
  BOOL dark=self.traitCollection.userInterfaceStyle==UIUserInterfaceStyleDark;
  CGContextRef context=UIGraphicsGetCurrentContext();CGColorSpaceRef space=CGColorSpaceCreateDeviceRGB();
- NSArray*colors=dark?@[(id)[UIColor colorWithRed:.025 green:.05 blue:.10 alpha:1].CGColor,(id)[UIColor colorWithRed:.035 green:.14 blue:.19 alpha:1].CGColor,(id)[UIColor colorWithRed:.015 green:.035 blue:.07 alpha:1].CGColor]:@[(id)[UIColor colorWithRed:.91 green:.95 blue:.99 alpha:1].CGColor,(id)[UIColor colorWithRed:.83 green:.93 blue:.94 alpha:1].CGColor,(id)[UIColor colorWithRed:.95 green:.95 blue:.99 alpha:1].CGColor];
+ NSArray*colors=dark?@[(id)[UIColor colorWithRed:.025 green:.05 blue:.10 alpha:1].CGColor,(id)[UIColor colorWithRed:.035 green:.065 blue:.085 alpha:1].CGColor,(id)[UIColor colorWithRed:.015 green:.035 blue:.07 alpha:1].CGColor]:@[(id)[UIColor colorWithRed:.91 green:.95 blue:.99 alpha:1].CGColor,(id)[UIColor colorWithRed:.83 green:.94 blue:.95 alpha:1].CGColor,(id)[UIColor colorWithRed:.95 green:.95 blue:.99 alpha:1].CGColor];
  CGGradientRef gradient=CGGradientCreateWithColors(space,(__bridge CFArrayRef)colors,NULL);CGContextDrawLinearGradient(context,gradient,CGPointZero,CGPointMake(self.bounds.size.width,self.bounds.size.height),0);CGGradientRelease(gradient);CGColorSpaceRelease(space);
  // Broad atmospheric color gives clear glass visible depth without busy detail.
  for(int pool=0;pool<3;pool++){
-  CGFloat palette[3][3]={{.05,.58,.69},{.22,.22,.62},{.02,.38,.40}};
-  UIColor*color=[UIColor colorWithRed:palette[pool][0] green:palette[pool][1] blue:palette[pool][2] alpha:dark?.38:.16];
+  CGFloat palette[3][3]={{.25,.29,.33},{.27,.28,.32},{.22,.28,.30}};
+  UIColor*color=[UIColor colorWithRed:palette[pool][0] green:palette[pool][1] blue:palette[pool][2] alpha:dark?.10:.06];
   CGColorSpaceRef cs=CGColorSpaceCreateDeviceRGB();NSArray*stops=@[(id)color.CGColor,(id)[color colorWithAlphaComponent:0].CGColor];CGGradientRef glow=CGGradientCreateWithColors(cs,(__bridge CFArrayRef)stops,NULL);
   CGPoint center=CGPointMake(self.bounds.size.width*(pool==1?.12:.82),self.bounds.size.height*(.18+pool*.32));
   CGContextDrawRadialGradient(context,glow,center,0,center,MAX(self.bounds.size.width,self.bounds.size.height)*.55,0);CGGradientRelease(glow);CGColorSpaceRelease(cs);

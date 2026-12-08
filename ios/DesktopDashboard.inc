@@ -30,21 +30,24 @@ static void dashboardMarket(UIView*p,CGRect f){
  NSString*route=target>=0?[NSString stringWithFormat:@"%@ · %ld pc\n%@",str(SolarSystemName[SolarSystem[target].NameIndex]),RealDistance(CURSYSTEM,SolarSystem[target]),tradeProfitMode?@"Profit cr/unit · Buy estimated, Sell vs paid":@"Prices/unit · Bold = estimated profit"]:@"No Systems Within Current Fuel Range";
  UILabel*destination=nativeLabel(panel,route,CGRectMake(usesSideNavigation()?12:60,48,w-(usesSideNavigation()?24:120),38),NO);destination.font=[UIFont systemFontOfSize:13];destination.textColor=UIColor.secondaryLabelColor;destination.tag=49103;
  shipMeter(panel,@"Cargo Bays",FilledCargoBays(),TotalCargoBays(),92,w,UIColor.systemOrangeColor,YES);
- // Compact cards gain columns as the available window widens. Only this grid scrolls.
+ // One compact list scrolls; wide rows keep the actions beside commodity details.
  UIScrollView*v=[UIScrollView new];v.tag=41001;v.alwaysBounceVertical=NO;v.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever;v.directionalLockEnabled=YES;v.frame=CGRectMake(0,146,w,MAX(48,f.size.height-154));[panel addSubview:v];
- CGFloat gap=8;int columns=MAX(2,MIN(4,(int)floor((w-24+gap)/198)));CGFloat tileW=(w-24-(columns-1)*gap)/columns;BOOL horizontalActions=tileW>=180;CGFloat buttonY=78,tileH=horizontalActions?130:178;
- v.contentSize=CGSizeMake(w,ceil(MAXTRADEITEM/(double)columns)*(tileH+gap)+8);
+ CGFloat gap=1,tileW=w-24;BOOL wide=tileW>=520;CGFloat tileH=wide?76:120;
+ v.contentSize=CGSizeMake(w,MAXTRADEITEM*(tileH+gap)+8);
  for(int i=0;i<MAXTRADEITEM;i++){
-  UIView*tile=nativeCard(v,CGRectMake(12+(i%columns)*(tileW+gap),(i/columns)*(tileH+gap),tileW,tileH));tile.tag=49500+i;
-  cargoArtwork(tile,i,CGRectMake(10,30,44,44));
-  UILabel*name=nativeLabel(tile,str(Tradeitem[i].Name),CGRectMake(6,6,tileW-12,22),YES);name.font=[UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];name.numberOfLines=1;
-  UILabel*stock=nativeLabel(tile,[NSString stringWithFormat:@"%d aboard\n%d available",Ship.Cargo[i],CURSYSTEM.Qty[i]],CGRectMake(58,32,tileW-64,36),NO);stock.font=[UIFont systemFontOfSize:12];stock.textColor=UIColor.secondaryLabelColor;
+  UIView*tile=[UIView new];tile.frame=CGRectMake(12,i*(tileH+gap),tileW,tileH);[v addSubview:tile];tile.tag=49500+i;
+  cargoArtwork(tile,i,CGRectMake(4,8,44,44));
+  CGFloat textW=wide?tileW*.42-60:tileW-64;
+  UILabel*name=nativeLabel(tile,str(Tradeitem[i].Name),CGRectMake(58,4,textW,22),YES);name.textAlignment=NSTextAlignmentLeft;name.font=[UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];name.numberOfLines=1;
+  UILabel*stock=nativeLabel(tile,[NSString stringWithFormat:@"%d aboard · %d available",Ship.Cargo[i],CURSYSTEM.Qty[i]],CGRectMake(58,28,textW,28),NO);stock.textAlignment=NSTextAlignmentLeft;stock.font=[UIFont systemFontOfSize:12];stock.textColor=UIColor.secondaryLabelColor;
+  UIView*separator=[UIView new];separator.frame=CGRectMake(4,tileH-1,tileW-8,.5);separator.backgroundColor=UIColor.separatorColor;[tile addSubview:separator];
+  CGFloat actionX=wide?tileW*.44:4,actionW=(tileW-actionX-12)/2;
   for(int side=0;side<2;side++){
    BOOL buy=side==0;long price=buy?BuyPrice[i]:SellPrice[i];int all=(buy?BuyCargoAll0Button:SellCargoAll0Button)+i;
    int menu=buy?MenuCommandBuyCargo:MenuCommandSellCargo,form=buy?BuyCargoForm:SellCargoForm;
    NSString*value=price>0?[NSString stringWithFormat:@"%ld cr / unit",price]:(buy?@"No Stock":@"Not Traded Here");
    if(tradeProfitMode&&price>0){if(buy&&tradeReachable(target))value=[NSString stringWithFormat:@"%+ld cr / unit",NativeAveragePrice(i,target)-price];else if(!buy&&Ship.Cargo[i]>0)value=[NSString stringWithFormat:@"%+.1f cr / unit",price-BuyingPrice[i]/(double)Ship.Cargo[i]];else value=@"— cr / unit";}
-   UIButton*b=nativeButton(tile,buy?@"Buy All":@"Sell All",CGRectMake(horizontalActions?8+side*((tileW-20)/2+4):8,buttonY+(horizontalActions?0:side*48),horizontalActions?(tileW-20)/2:tileW-16,44),^{dashboardRoute(menu,form,all);});b.tag=30000+all;
+   UIButton*b=nativeButton(tile,buy?@"Buy All":@"Sell All",CGRectMake(actionX+side*(actionW+8),wide?14:66,actionW,44),^{dashboardRoute(menu,form,all);});b.tag=30000+all;
    b.enabled=price>0&&(buy?(CURSYSTEM.Qty[i]>0&&FilledCargoBays()<TotalCargoBays()&&Credits>=price):Ship.Cargo[i]>0);
    UIButtonConfiguration*c=[b.configuration copy];c.subtitle=value;c.titleAlignment=UIButtonConfigurationTitleAlignmentCenter;c.titlePadding=2;c.contentInsets=NSDirectionalEdgeInsetsMake(4,4,4,4);
    BOOL profitable=buy?tradeBuyProfit(i,target):tradeSellProfit(i);

@@ -132,8 +132,8 @@ CGFloat pad=12,w=width-24,y=8;BOOL chart=active->id==WarpForm||active->id==Galac
  });find.tag=49001;if(!usesSideNavigation())for(int direction=-1;direction<=1;direction+=2){UIButton*b=nativeButton(nativeSurface,direction<0?@"‹":@"›",CGRectMake(direction<0?pad:pad+w-44,y,44,44),^{dashboardSelect(tradeDestination(dashboardTarget,direction));});b.tag=49100+(direction>0);b.accessibilityLabel=direction<0?@"Previous Reachable System":@"Next Reachable System";b.enabled=tradeDestination(dashboardTarget,direction)>=0;}[find setImage:[UIImage systemImageNamed:@"magnifyingglass"] forState:UIControlStateNormal];y+=56;
  CGFloat mapH=MAX(260,MIN(390,height*.42));nativeMap(nativeSurface,CGRectMake(pad,y,w,mapH),NO);y+=mapH+12;
  BOOL pair=w>=520;CGFloat cw=pair?(w-12)/2:w;
- dashboardSystem(nativeSurface,CGRectMake(pad,y,cw,392),COMMANDER.CurSystem,NO);
- dashboardSystem(nativeSurface,CGRectMake(pair?pad+cw+12:pad,pair?y:y+404,cw,392),dashboardTarget,YES);y+=pair?404:808;
+ dashboardSystem(nativeSurface,CGRectMake(pad,y,cw,392),dashboardTarget,YES);
+ dashboardSystem(nativeSurface,CGRectMake(pair?pad+cw+12:pad,pair?y:y+404,cw,392),COMMANDER.CurSystem,NO);y+=pair?404:808;
  nativeMap(nativeSurface,CGRectMake(pad,y,w,MAX(280,MIN(420,w*.65))),YES);y+=MAX(280,MIN(420,w*.65))+12;
  }
  else if(active->id==BankForm){[heading removeFromSuperview];nativeBank(width,height);return;}
