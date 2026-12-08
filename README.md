@@ -43,7 +43,7 @@ Save data remains in `Documents/SpaceTraderClassic-v1`. Keep this folder when up
 
 ## Validation
 
-Build 54 passed the Duo and iPad simulator suites, including nonblocking wormhole warnings, arrival system information, Buy/Sell ordering, encounter action placement, Cost / Profit switching, non-overlapping hiring controls, direct Trade Warp, trading, travel and fresh-process save restoration. Trade layouts were visually reviewed in Duo and iPad simulators. Compact rows, single scrolling, bottom safe-area clearance, reachable final cards, and non-overlapping 44-point trading controls passed automated layout checks.
+Build 54 passed the Duo simulator suite, including nonblocking wormhole warnings, arrival system information, Buy/Sell ordering, encounter action placement, Cost / Profit switching, non-overlapping hiring controls, direct Trade Warp, trading, travel and fresh-process save restoration. Trade and Warp layouts were visually reviewed in the Duo simulator. The iPad simulator run was blocked by host load; no physical iPad update was attempted. Compact rows, single scrolling, bottom safe-area clearance, reachable final cards, and non-overlapping 44-point trading controls passed automated layout checks.
 
 Physical delivery is install-only, with save and preference backup and readback verification. The iPad delivery is queued while unavailable; physical runtime testing and visual confirmation are not performed.
 
