@@ -4,7 +4,9 @@ A native iPhone and iPad adaptation of Pieter Spronck’s Space Trader 1.2.2. Th
 
 ## Current release
 
-**1.5.37 (build 54)** — staged for device testing; public release pending.
+**1.5.39 (build 56)**
+
+Choose Glass or wireproof under Theme in Options. Ships and Equipment keep their headings visible while the catalog scrolls.
 
 - Ten ships with a second pass of detailed metallic artwork, ten equipment icons and ten themed cargo icons.
 - Unified Trade screen with buy/sell actions, cargo-capacity indicators and larger commodity artwork.
@@ -20,7 +22,7 @@ Encounter screens show exactly two ship cards with selected-style artwork, roles
 
 ## Build and install
 
-Requires macOS, Xcode with iOS SDK 27.1 or 27.2, and Python 3. No external Python packages are required.
+Requires macOS, Xcode with iOS SDK 27.1, 27.2 or 27.3, and Python 3. No external Python packages are required.
 
 ```sh
 python3 ios/build.py

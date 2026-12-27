@@ -53,7 +53,7 @@ static void dashboardMarket(UIView*p,CGRect f){
    BOOL profitable=buy?tradeBuyProfit(i,target):tradeSellProfit(i);
    c.titleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:14 weight:profitable?UIFontWeightBold:UIFontWeightSemibold];return d;};
    c.subtitleTextAttributesTransformer=^NSDictionary*(NSDictionary*a){NSMutableDictionary*d=[a mutableCopy];d[NSFontAttributeName]=[UIFont systemFontOfSize:11 weight:profitable?UIFontWeightSemibold:UIFontWeightRegular];return d;};
-   if(profitable&&b.enabled){c.baseForegroundColor=UIColor.whiteColor;c.background.backgroundColor=[UIColor colorWithRed:0 green:.32 blue:.67 alpha:1];}
+   if(profitable&&b.enabled){c.baseForegroundColor=wireTheme()?UIColor.blackColor:UIColor.whiteColor;c.background.backgroundColor=wireTheme()?[UIColor colorWithRed:.63 green:.94 blue:.24 alpha:1]:[UIColor colorWithRed:0 green:.32 blue:.67 alpha:1];}
    b.configuration=c;b.accessibilityLabel=[NSString stringWithFormat:@"%@ %@",buy?@"Buy All":@"Sell All",str(Tradeitem[i].Name)];b.accessibilityValue=value;
    b.accessibilityHint=buy?@"Buys as many as credits, cargo space, and market stock allow":@"Sells all aboard at the current port";
   }
@@ -70,11 +70,14 @@ static void shipMeter(UIView*p,NSString*title,CGFloat value,CGFloat capacity,CGF
  else {UIView*bar=[UIView new];bar.frame=CGRectMake(16,y+32,w-32,10);bar.layer.cornerRadius=5;bar.clipsToBounds=YES;bar.backgroundColor=UIColor.tertiarySystemFillColor;UIView*fill=[UIView new];fill.frame=CGRectMake(0,0,(w-32)*ratio,10);fill.backgroundColor=color;[bar addSubview:fill];bar.isAccessibilityElement=YES;bar.accessibilityLabel=title;bar.accessibilityValue=[NSString stringWithFormat:@"%.0f of %.0f",value,capacity];[p addSubview:bar];}
 }
 static int occupiedSlots(const int*,int);
-static void shipyardCard(UIView*p,CGRect f){UIView*card=nativeCard(p,f);CGFloat w=f.size.width;UIImageView*art=[[UIImageView alloc]initWithImage:hdShip(Ship.Type)];art.contentMode=UIViewContentModeScaleAspectFit;art.frame=CGRectMake((w-MIN(220,w-48))/2,8,MIN(220,w-48),130);[card addSubview:art];nativeLabel(card,str(Shiptype[Ship.Type].Name),CGRectMake(16,140,w-32,30),YES).font=[UIFont systemFontOfSize:24 weight:UIFontWeightSemibold];
- shipMeter(card,@"Crew quarters",occupiedSlots(Ship.Crew,Shiptype[Ship.Type].CrewQuarters),Shiptype[Ship.Type].CrewQuarters,178,w,UIColor.systemTealColor,YES);
- shipMeter(card,@"Fuel",GetFuel(),GetFuelTanks(),234,w,UIColor.systemBlueColor,NO);shipMeter(card,@"Hull",Ship.Hull,GetHullStrength(),290,w,UIColor.systemGreenColor,NO);shipMeter(card,@"Cargo Bays",FilledCargoBays(),TotalCargoBays(),514,w,UIColor.systemOrangeColor,YES);
- shipMeter(card,@"Weapons",occupiedSlots(Ship.Weapon,Shiptype[Ship.Type].WeaponSlots),Shiptype[Ship.Type].WeaponSlots,346,w,UIColor.systemRedColor,YES);shipMeter(card,@"Shields",occupiedSlots(Ship.Shield,Shiptype[Ship.Type].ShieldSlots),Shiptype[Ship.Type].ShieldSlots,402,w,UIColor.systemBlueColor,YES);shipMeter(card,@"Gadgets",occupiedSlots(Ship.Gadget,Shiptype[Ship.Type].GadgetSlots),Shiptype[Ship.Type].GadgetSlots,458,w,UIColor.systemPurpleColor,YES);
- NSArray*t=@[@"Refuel",@"Repair",@"Browse Ships",@"Equipment"];int ids[]={ShipYardFullTankButton,ShipYardFullRepairsButton,ShipYardShipInformationButton,0};CGFloat bw=(w-40)/2;for(int i=0;i<4;i++){int c=ids[i];nativeButton(card,t[i],CGRectMake(16+(i%2)*(bw+8),570+(i/2)*48,bw,44),^{if(c)dashboardRoute(MenuCommandShipYard,ShipYardForm,c);else nativeMenu(MenuCommandBuyEquipment);});}}
+static void shipyardCard(UIView*p,CGRect f){UIView*card=nativeCard(p,f);CGFloat trim=MIN(94,MAX(0,674-f.size.height));
+ CGFloat artTrim=MIN(38,trim),step=56-(trim-artTrim)/7;
+ CGFloat first=178-artTrim;
+ CGFloat w=f.size.width;UIImageView*art=[[UIImageView alloc]initWithImage:hdShip(Ship.Type)];art.contentMode=UIViewContentModeScaleAspectFit;art.frame=CGRectMake((w-MIN(220,w-48))/2,8,MIN(220,w-48),130-artTrim);[card addSubview:art];nativeLabel(card,str(Shiptype[Ship.Type].Name),CGRectMake(16,140-artTrim,w-32,30),YES).font=[UIFont systemFontOfSize:24 weight:UIFontWeightSemibold];
+ shipMeter(card,@"Crew quarters",occupiedSlots(Ship.Crew,Shiptype[Ship.Type].CrewQuarters),Shiptype[Ship.Type].CrewQuarters,first+0*step,w,UIColor.systemTealColor,YES);
+ shipMeter(card,@"Fuel",GetFuel(),GetFuelTanks(),first+1*step,w,UIColor.systemBlueColor,NO);shipMeter(card,@"Hull",Ship.Hull,GetHullStrength(),first+2*step,w,UIColor.systemGreenColor,NO);shipMeter(card,@"Cargo Bays",FilledCargoBays(),TotalCargoBays(),first+6*step,w,UIColor.systemOrangeColor,YES);
+ shipMeter(card,@"Weapons",occupiedSlots(Ship.Weapon,Shiptype[Ship.Type].WeaponSlots),Shiptype[Ship.Type].WeaponSlots,first+3*step,w,UIColor.systemRedColor,YES);shipMeter(card,@"Shields",occupiedSlots(Ship.Shield,Shiptype[Ship.Type].ShieldSlots),Shiptype[Ship.Type].ShieldSlots,first+4*step,w,UIColor.systemBlueColor,YES);shipMeter(card,@"Gadgets",occupiedSlots(Ship.Gadget,Shiptype[Ship.Type].GadgetSlots),Shiptype[Ship.Type].GadgetSlots,first+5*step,w,UIColor.systemPurpleColor,YES);
+ NSArray*t=@[@"Refuel",@"Repair",@"Browse Ships",@"Equipment"];int ids[]={ShipYardFullTankButton,ShipYardFullRepairsButton,ShipYardShipInformationButton,0};CGFloat bw=(w-40)/2;for(int i=0;i<4;i++){int c=ids[i];nativeButton(card,t[i],CGRectMake(16+(i%2)*(bw+8),570-trim+(i/2)*48,bw,44),^{if(c)dashboardRoute(MenuCommandShipYard,ShipYardForm,c);else nativeMenu(MenuCommandBuyEquipment);});}}
 static void portraitDock(CGFloat x,CGFloat y,CGFloat w){shipyardCard(nativeSurface,CGRectMake(x,y,w,406));}
 static int occupiedSlots(const int*slots,int capacity){int n=0;for(int i=0;i<capacity;i++)if(slots[i]>=0)n++;return n;}
 static void shipSlots(UIView*p,CGRect f){UIView*v=dashboardPanel(p,@"Equipment",f);v.tag=43001;CGFloat w=f.size.width;
@@ -86,7 +89,7 @@ static void dashboardRender(CGFloat width,CGFloat height){
  CGFloat w=width-24;
  // The outer surface is a stationary host on Trade, not a second scroll view.
  nativeSurface.scrollEnabled=NO;nativeSurface.alwaysBounceVertical=NO;nativeSurface.showsVerticalScrollIndicator=NO;nativeSurface.contentOffset=CGPointZero;
- CGFloat usable=MAX(180,height-nativeSurface.contentInset.bottom-16);
+ CGFloat usable=MAX(180,height-nativeSurface.contentInset.bottom-8);
  dashboardMarket(nativeSurface,CGRectMake(12,8,w,usable));
  nativeSurface.contentSize=CGSizeMake(width,MAX(0,height-nativeSurface.contentInset.bottom));
 }

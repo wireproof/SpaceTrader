@@ -1,3 +1,12 @@
+# 1.5.39 (56)
+
+- Keep Ships and Equipment headings visible when entering from a scrolled page.
+- Rename the theme choices to Glass and wireproof while preserving the selected appearance.
+
+# 1.5.38 (55)
+
+- Added an adaptive green theme, tightened Dock and Trade spacing, and updated the encounter bottle artwork.
+
 # 1.5.37 (54)
 
 - Applied the approved WireMESH Green primary app icon, preserving alternate icon assets.

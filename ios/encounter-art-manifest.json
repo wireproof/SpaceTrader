@@ -1,0 +1,46 @@
+{
+  "bottle": {
+    "asset": "ios/Resources/encounter-bottle-hd.png",
+    "sha256": "963bd8886044d632bb64e5c5eb0d16d4452576f6f841e006af896b44fbb98796",
+    "source": "Generated 2026-12-12 using built-in image generation",
+    "references": [
+      "ios/Resources/7800.png",
+      "ios/Resources/ship-hd-1.png"
+    ],
+    "direction": "Horizontal emerald green tonic bottle, gold label, metallic collar, right-facing stopper, remastered sci-fi style, true transparent alpha. No white matte.",
+    "styles": [
+      "Remaster 1",
+      "Remaster 2"
+    ]
+  },
+  "legacy_special_encounters": {
+    "types": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "treatment": "Runtime removes exact white connected to image border, preserving enclosed white details and original resource files."
+  },
+  "verification": {
+    "date": "2026-12-12",
+    "simulator": "iPhone Duo, iOS 27.1, dark appearance",
+    "report": {
+      "bottle_style_0": 1,
+      "special_corner_alpha": true,
+      "special_content_preserved": true,
+      "bottle_style_2": 1,
+      "finished": true,
+      "bottle_style_1": 1
+    },
+    "build": "Full simulator build passed; device-target Runtime syntax check passed with existing warnings",
+    "visual": "Bottle and Space monster checked in rendered Encounter cards on dark glass",
+    "not_verified": [
+      "Physical device runtime",
+      "Full gameplay regression suite",
+      "New remastered art for Space monster, Dragonfly, Mantis or Scarab"
+    ],
+    "app_icon_sha256": "a0ac93ae904befa64d2f260d0686badad277cec6d502cff3f942aedd5c8baa05"
+  }
+}
